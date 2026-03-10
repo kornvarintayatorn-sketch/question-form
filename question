@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+<meta charset="UTF-8">
+<title>แบบสอบถาม</title>
+
+<style>
+
+body{
+font-family:sans-serif;
+background:#f1f3f4;
+display:flex;
+justify-content:center;
+align-items:center;
+height:100vh;
+margin:0;
+}
+
+.box{
+background:white;
+padding:25px;
+width:380px;
+border-radius:12px;
+box-shadow:0 3px 10px rgba(0,0,0,0.1);
+}
+
+.counter{
+color:gray;
+font-size:14px;
+margin-bottom:10px;
+}
+
+.question{
+font-size:18px;
+}
+
+input{
+width:100%;
+padding:10px;
+margin-top:10px;
+border-radius:6px;
+border:1px solid #ccc;
+}
+
+button{
+margin-top:15px;
+width:100%;
+padding:10px;
+background:#1a73e8;
+border:none;
+color:white;
+border-radius:6px;
+}
+
+.progress{
+margin-top:15px;
+height:8px;
+background:#ddd;
+border-radius:10px;
+overflow:hidden;
+}
+
+.bar{
+height:8px;
+width:0%;
+background:#1a73e8;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="box" id="login">
+
+<h3>ลงชื่อก่อนทำแบบสอบถาม</h3>
+
+<input id="name" placeholder="ชื่อ">
+<input id="lastname" placeholder="นามสกุล">
+
+<button onclick="start()">เริ่ม</button>
+
+</div>
+
+<div class="box" id="quiz" style="display:none">
+
+<div class="counter" id="counter"></div>
+
+<div class="question" id="question"></div>
+
+<input id="answer" placeholder="พิมพ์คำตอบ">
+
+<button onclick="next()">ถัดไป</button>
+
+</div>
+
+<div class="box" id="loading" style="display:none">
+
+<h3>กำลังส่งคำตอบ...</h3>
+
+<div class="progress">
+<div class="bar" id="bar"></div>
+</div>
+
+</div>
+
+<script>
+
+let questions=[
+
+"วันนี้เป็นไงบ้าง เหนื่อยมะ",
+"ปกติถ้าวันหยุดชอบทำอะไรที่สุดอ่ะ",
+"ช่วงนี้มีอะไรที่กำลังชอบเป็นพิเศษมั้ยย",
+"ถ้าให้เลือกดูอนิเมะทั้งวันจะดูเรื่องอารัย/แนวอารัย",
+"มีเพลงที่อยากจะแชร์มะะะ",
+"ปกติชอบไปเที่ยวมะ",
+"ปกติชอบกินไรอ่ะะ",
+"ปิดเทอมนี้มีเป้าหมายมะว่าอยากทำรัย",
+"แนะนำตัวหน่อยย",
+"ทำไมนอนดึกจัง",
+"ทำไมลืมเช็คอินอ่าาาา //แอบเศร้านะ//"
+
+]
+
+let q=0
+let answers=[]
+
+function start(){
+
+document.getElementById("login").style.display="none"
+document.getElementById("quiz").style.display="block"
+
+show()
+
+}
+
+function show(){
+
+document.getElementById("counter").innerText=(q+1)+"/11"
+document.getElementById("question").innerText=questions[q]
+document.getElementById("answer").value=""
+
+}
+
+function next(){
+
+let ans=document.getElementById("answer").value
+
+answers.push(ans)
+
+q++
+
+if(q<questions.length){
+
+show()
+
+}else{
+
+document.getElementById("quiz").style.display="none"
+document.getElementById("loading").style.display="block"
+
+send()
+
+}
+
+}
+
+function send(){
+
+let bar=document.getElementById("bar")
+
+let w=0
+
+let t=setInterval(function(){
+
+w++
+
+bar.style.width=w+"%"
+
+if(w>=100){
+
+clearInterval(t)
+
+sendData()
+
+}
+
+},30)
+
+}
+
+function sendData(){
+
+let url="https://script.google.com/macros/s/AKfycbw9AuDI9w6_SYHdqwv40Q4yH_cWynO3I0ctKq1USUdqBJGa1UJtxvyC1Ogpk40dT8llGQ/exec";
+
+fetch(url,{
+
+method:"POST",
+
+body:JSON.stringify({
+
+name:document.getElementById("name").value,
+lastname:document.getElementById("lastname").value,
+answers:answers
+
+})
+
+})
+
+.then(()=>{
+
+document.getElementById("loading").innerHTML="<center><h3>เช็คอินด้วยยยไม่งั้นโกรธจิงๆนะ<br>อ่อแล้วก็เมคเฟรนมา3เดือนแล้วน้าา >‿< <center></h3>"
+
+})
+
+}
+
+</script>
+
+</body>
+</html>
